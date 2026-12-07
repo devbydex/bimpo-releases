@@ -3,7 +3,7 @@
 Bimpo is an Autodesk Revit add-in for managing models, coordinating MEP openings,
 and preparing sheets for issue. Its tools appear on the **Bimpo** ribbon tab.
 
-Bimpo 0.2.0-beta, released November 28, 2026, expires on May 27, 2027 at 16:00 (UTC+00:00).
+Bimpo 0.2.0-beta, released November 28, 2026, expires on May 27, 2027 at 16:00 (UTC+00:00)
 Starting May 14, users see one advance warning per Revit session. At expiry, Bimpo blocks new commands
 and queued operations and asks the user to install an updated release. The offline check uses the workstation
 clock. Changing it can affect enforcement.
@@ -224,17 +224,27 @@ the new bars alongside existing reinforcement. The model needs at least one Reba
 
 ### Navisworks exporter
 
-Install the Autodesk NWC Export Utility matching your Revit year. Open a project and choose
-**Bimpo → Documentation → Navisworks Exporter**. Choose the entire project, the active 3D
-view, or the current element selection.
+Install the Autodesk NWC Export Utility matching your Revit year, then choose
+**Bimpo → Documentation → Navisworks Exporter**. Without the utility, the exporter still opens
+and links to Autodesk's download page, but you can't export until you install it and restart
+Revit.
 
-Select coordinates, linked model handling and conversion settings. Choose an output directory
-each time you open the dialog. Export becomes available after you choose the directory.
+- **This model** exports the entire project, the current 3D view or selected elements. For
+  selected elements, use **Select elements** to pick them in the model; the window hides
+  while you pick. Choose an output folder to enable Export.
+- **Batch** exports several models in one run. Add every opened model, including cloud
+  models, or `.rvt` files. For each model, export the whole model, views whose names match
+  your keywords, or picked views. Files that aren't open in Revit are opened in the
+  background, detached from central, and closed without saving. Bimpo remembers your last
+  batch. To take a model out of it, right-click and choose **Remove from batch**, or press
+  Delete.
+- **Settings** holds the conversion settings both tabs use. **Save Settings** keeps them for
+  next time.
 
-| Scope | Example file |
+| Export | Example file |
 | --- | --- |
-| Entire project | `North Wing.nwc` |
-| Current 3D view | `North Wing - Coordination.nwc` |
+| Entire project or whole model | `North Wing.nwc` |
+| A 3D view | `North Wing - Coordination.nwc` |
 | Selected elements | `North Wing - Selection.nwc` |
 
 ### Printpo
