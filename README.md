@@ -3,10 +3,10 @@
 Bimpo is an Autodesk Revit add-in for managing models, coordinating MEP openings,
 and preparing sheets for issue. Its tools appear on the **Bimpo** ribbon tab.
 
-Bimpo 0.2.0-beta, released on Dec 8, 2026, expires on May 27, 2027 at 16:00 (UTC+00:00)
-Starting May 14, users see one advance warning per Revit session. At expiry, Bimpo blocks new commands
-and queued operations and asks the user to install an updated release. The offline check uses the workstation
-clock. Changing it can affect enforcement.
+Bimpo 0.2.0-beta, released December 12, 2026, expires on June 12, 2027 at 16:00 (UTC+0).
+Starting May 29, users see one advance warning per Revit session. At expiry, Bimpo
+blocks new commands and queued operations and asks the user to install an updated
+release. The offline check uses the workstation clock. Changing it can affect enforcement.
 
 ## Compatibility
 
@@ -24,15 +24,20 @@ Revit 2027 toolkit with builds for Revit 2025.5 and 2026.5, targeting .NET 10 on
 | Panel | Tools |
 | --- | --- |
 | Model Management | [CAD Manager](#cad-manager), [Worksets](#worksets), [Link Checker](#link-checker), [Datum Checker](#datum-checker), [ParaMaayos](#paramaayos), [FamiLimpia](#familimpia), [Wipes](#wipes) |
+| View | [Select by Category](#select-by-category), [Isolate](#isolate), [Match Graphics](#match-graphics) |
 | Modelling | [MEP Openings](#mep-openings), [Element by Coordinates](#element-by-coordinates) |
 | Architecture | [Beam Opening](#beam-and-column-openings), [Column Opening](#beam-and-column-openings) |
 | MEP | [MEP Connector Stub-out](#mep-connector-stub-out), [Elbows](#elbows), [Disconnect](#disconnect) |
-| Structure | [Rebars](#rebars) |
-| Documentation | [Navisworks exporter](#navisworks-exporter), [Printpo](#printpo), [Sheetpo](#sheetpo) |
+| Structure | [Rebars](#rebars), [Rebar Schedule](#rebar-schedule) |
+| Documentation | [Navisworks exporter](#navisworks-exporter), [Printpo](#printpo), [Sheetpo](#sheetpo), [Pattern Maker](#pattern-maker) |
 
 Revit owns the tool windows. Modeless project windows close on a project switch or document
 close. When a tool asks you to pick in Revit, its window hides and comes back on **Finish** or
 **Esc**. Use Revit **Undo** to reverse committed model operations.
+
+Every tool has a help page with its steps, settings and messages. Select **?** in a window's
+title bar or press **F1** to open it in your browser. For tools without a window, hover over the
+ribbon button and press **F1**. The pages install with the add-in and work offline.
 
 ### CAD Manager
 
@@ -119,6 +124,35 @@ close. When a tool asks you to pick in Revit, its window hides and comes back on
 Use **Refresh** to update the list. Check the items to remove and choose **Delete Selected** to
 review the affected-element count before confirming.
 
+### Select by Category
+
+| Step | Workflow |
+| --- | --- |
+| **Look in** | Choose **Active view**, **Current selection** or **Entire project**. |
+| **Check categories** | Show all, model or annotation categories, or search by name. **Check All** and **Check None** act on the rows shown. Bimpo remembers the checked categories per project on your computer. |
+| **Select** or **Pick in View** | **Select** selects every element of the checked categories. **Pick in View** lets you click or box-select in the view, limited to those categories, then **Finish**. |
+
+### Isolate
+
+Select elements and run **Isolate**, or run it first and pick them.
+
+| Option | Workflow |
+| --- | --- |
+| **Temporary** | Uses Revit's Temporary Hide/Isolate, which isn't saved with the model. **Reset Temporary Hide/Isolate** brings everything back. |
+| **Permanent** | Hides every other element in the view. Use **Reveal Hidden Elements** to show them again. |
+| **Duplicate the view first** | Isolates in a named copy, with or without detailing, and leaves the original view as it was. A 3D copy gets a section box around the elements. |
+
+### Match Graphics
+
+| Step | Workflow |
+| --- | --- |
+| **Source** | Select one element before you run the tool, or pick it when asked. |
+| **Copy these overrides** | Choose from projection lines, surface patterns, cut lines, cut patterns, halftone and transparency. Each shows the source's current value. |
+| **Pick Targets** | Click elements in the view and press **Esc** to finish. The whole run is one Undo step. |
+
+Match Graphics copies By Element overrides in the active view. Overrides the source doesn't
+have are cleared on the targets; view filters and object styles stay as they are.
+
 ### MEP Openings
 
 Create sleeves and blockouts where linked MEP services pass through host walls or floors.
@@ -136,15 +170,15 @@ Bimpo recognises legacy opening records and preserves their shared parameter GUI
 
 ### Element by Coordinates
 
-Enter coordinates in metres using the active shared site. For supported **2D placement**, select
-a plan view or level; Bimpo uses its elevation and disables the Z fields. Select **Place
-Elements** when the rows are ready.
+Choose the **Input units** and enter coordinates in the active shared site. For supported **2D
+placement**, select a plan view or level; Bimpo uses its elevation and disables the Z fields.
+Select **Place Elements** when the rows are ready.
 
 | Placement | Workflow |
 | --- | --- |
 | **Point-based** | Place model families using one X, Y and Z coordinate per row. |
 | **Line-based model families and Model Lines** | Enter start and end coordinates. Use **2D placement** to place them at the selected view or level elevation. |
-| **Walls** | Choose architectural, structural or curtain walls. Enter start and end coordinates and an **Unconnected Height (m)** for each row. |
+| **Walls** | Choose architectural, structural or curtain walls. Enter start and end coordinates and an **Unconnected Height** for each row. |
 | **Structural Framing** | Choose beams, braces or trusses. Enter start and end coordinates and use **2D placement** for a level span when needed. |
 | **MEP Segments** | Choose ducts, pipes, conduits or cable trays. Set the diameter, or width and height, in millimetres for the batch, and a system type for ducts or pipes. |
 | **Boundary & Separation Lines** | Choose a floor plan for room or space separation lines, or an area plan for area boundary lines, then enter start and end X and Y. |
@@ -204,16 +238,33 @@ A fitting or equipment end first gets a short stub. Flex runs and placeholders a
 
 | Tool | Workflow |
 | --- | --- |
-| **Beam Rebar** | Select straight beams. Set top and bottom bars, offset from the concrete ends past the end cover (negative extends into the support), an optional middle layer, top support bars and side bars. Stirrups start 50 mm from each support face, in start, middle and end zones or a uniform layout. |
 | **Column Rebar** | Select vertical structural columns. Set bars for each pair of faces, offset from the concrete ends (negative extends into the footing or up for a lap splice). Ties start 50 mm from the slab faces, with alternating hooks and confinement zones or a uniform layout. |
+| **Beam Rebar** | Select straight beams. The columns and structural walls along a beam split it into spans; tick or untick supports on the **Beam** tab to change them. Set top and bottom bars, offset from the concrete ends past the end cover (negative extends into the support), an optional middle layer, top support bars and side bars. Bars over the stock length, 12 m by default, split into lapped pieces. Stirrups start 50 mm from each support face, in start, middle and end zones or a uniform layout. |
 | **Wall Rebar** | Select straight structural walls. Add exterior and interior face bars, cross-ties that link the faces in a staggered or aligned pattern, and U-bars at free ends. |
 | **Slab Rebar** | Select structural floors. Add top and bottom bars in X and Y, U-bars along straight outer edges and chairs between the layers. |
+| **Foundation Rebar** | Select flat, rectangular pile caps. Add bottom bars in X and Y that rest on the pile heads, optional top bars and closed side bars. |
+| **Rebar Coordination Rules** | Set the project rules that keep the bars of different rebar tools apart: clear gap, beam–column joints, crossing beams, slabs, walls and pile caps. **Show Preview** draws a sample joint as you edit. **Save Rules** keeps them in the model for everyone on the project. |
+| **Rebar Clash Check** | Check the selected elements, the active view or the whole model for bars of different elements that overlap. **Show** zooms to a clash and **Select Clashing Bars** selects them all. |
 
 | Control | Workflow |
 | --- | --- |
-| **Same Inputs for All** | With two or more hosts, every host that **Follows** the starred reference uses its inputs. Untick **Follows** to give a host its own; size, covers and a beam's clear span stay per host. |
+| **Same Inputs for All** | With two or more hosts, every host that **Follows** the starred reference uses its inputs. Untick **Follows** to give a host its own; size, covers read from the model and a beam's supports stay per host. |
 | **Show 3D Preview** | Review the proposed bars in 3D, elevation, plan or section. **Full size** maximizes the window for the preview. Shift+drag orbits, drag pans, Ctrl+drag zooms to a box, the wheel zooms at the cursor and a double-click fits. Elevation shows the stirrup or tie zones. |
-| **Create Rebar** | Confirm the summary, which lists how each host gets its inputs. Bimpo adds the new bars alongside existing reinforcement. The model needs at least one Rebar Bar Type. |
+| **Coordination** | Review the elements around the host, the bars already in them and what this run does about them under the project rules. Choose whether it may move a neighbour's bars and whether to check for clashes afterwards. |
+| **Create Rebar** | Confirm the summary, which lists how each host gets its inputs. Bimpo adds the new bars alongside existing reinforcement. The model needs at least one Rebar Bar Type, and column ties and beam stirrups use Stirrup / Tie hook types. |
+
+### Rebar Schedule
+
+Reinforce the columns first, then draw their schedule from the rebar in the model.
+
+| Step | Workflow |
+| --- | --- |
+| **Groups** | Check the column groups to draw. Each shows its mark, levels and column count, and notes columns that differ from the rest of the group. |
+| **Schedule** | Set the title, marks per row, section scale and whether to show the concrete strength. The preview updates as you edit. |
+| **Create Schedule** | Draw it as a new drafting view or legend and optionally place it on a sheet. A legend needs an existing legend in the project to copy. |
+
+The schedule is lines and text, so it doesn't follow later rebar changes; run the tool again to
+redraw it. Pile cap and beam schedules aren't available yet.
 
 ### Navisworks exporter
 
@@ -236,9 +287,9 @@ Install the Autodesk NWC Export Utility matching your Revit year, then choose
 
 | Tab or control | Workflow |
 | --- | --- |
-| **Sheets** | Select sheets or Revit sheet sets. Build filenames with **Add Parameter**, **Add Text** and a separator, then select **Preview**. |
+| **Sheets** | Select sheets or Revit sheet sets. Build filenames with **Add Parameter**, **Add Text** and a separator. **Name Preview** updates for every sheet as you edit and says in red why a name can't be used. |
 | **Settings** | Configure PDF, DWG, DXF or DWF/DWFx output. PDF defaults to the paper size and orientation detected from title blocks. |
-| **Export** | Choose a destination folder and whether to keep files together or split them by format. Review the output and select **Create**. |
+| **Export** | Choose a destination folder and whether to keep files together or split them by format. Review the output and select **Create**, which stays disabled while a selected sheet has an invalid file name. |
 | **Naming Preset** | Manage personal naming presets beside the logo. **Import / Export** exchanges JSON presets, and Printpo remembers the last preset per saved project. |
 
 ### Sheetpo
@@ -251,6 +302,15 @@ Install the Autodesk NWC Export Utility matching your Revit year, then choose
 
 Each tab supports Excel workbooks through **Import / Export**. Sheet and revision imports stage
 the selected changes; View List imports apply eligible changes after workbook matching.
+
+### Pattern Maker
+
+| Step | Workflow |
+| --- | --- |
+| **Draw one tile** | In a drafting view, draw one tile of the pattern with detail lines, select them and run **Pattern Maker**. Lines that don't repeat from tile to tile are left out and counted. |
+| **Set up** | Name the pattern and choose **Drafting** or **Model**. Adjust the scale, rotation and flips, and check the preview. |
+| **Create Pattern** | Create the fill pattern, or replace one of the same name and type. **Create filled region** also makes a filled region type and a sample region beside the lines. |
+| **Export PAT File** | Save the pattern as a `.pat` file in millimetres or inches. |
 
 ## Support and Feedback
 
