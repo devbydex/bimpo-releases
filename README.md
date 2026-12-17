@@ -1,23 +1,45 @@
 # Bimpo — BIM Process Optimization
 
-Bimpo is an Autodesk Revit add-in for managing models, coordinating MEP openings,
-and preparing sheets for issue. Its tools appear on the **Bimpo** ribbon tab.
+**Beta 0.3.0** · Released December 17, 2026 · Windows x64
 
-Bimpo 0.2.0-beta, released December 12, 2026, expires on June 12, 2027 at 16:00 (UTC+0).
-Starting May 29, users see one advance warning per Revit session. At expiry, Bimpo
-blocks new commands and queued operations and asks the user to install an updated
-release. The offline check uses the workstation clock. Changing it can affect enforcement.
+Bimpo is an Autodesk Revit add-in for managing models, coordinating openings and
+reinforcement, reviewing design changes, and preparing sheets for issue. Open the
+**Bimpo Beta** ribbon tab to find the [tools](#features).
+
+[Compatibility](#compatibility) · [Installation](#installation) · [Changelog](#changelog) · [Support and feedback](#support-and-feedback)
 
 ## Compatibility
 
-Revit 2027 toolkit with builds for Revit 2025.5 and 2026.5, targeting .NET 10 on Windows x64.
-
-| Item | Destination relative to `%APPDATA%/Autodesk/Revit/Addins/<year>/` |
+| Revit version | Runtime |
 | --- | --- |
-| Manifest | `Bimpo.addin` |
-| Plugin and private dependencies | `Bimpo/` |
-| Opening families | `Bimpo/Families/<year>/` for the selected Revit year |
-| Shared parameter file | `Bimpo_MEP_Openings_SharedParameters.txt` beside `Bimpo.dll` |
+| 2023 and 2024 | .NET Framework 4.8 |
+| 2025 and 2026, including all updates | .NET 8 |
+
+Beta 0.3.0 does not support Revit 2027.
+
+## Installation
+
+1. Close Revit and run `Bimpo-Setup-0.3.0-beta.exe`. Administrator rights are unnecessary.
+2. Select the Revit versions you want to use. You can select a version before installing Revit.
+3. Finish setup, start Revit, and open **Bimpo Beta**. Run setup again to change the selected versions.
+
+Install only one edition of Bimpo at a time. The beta and Autodesk App Store editions
+share an add-in ID, so Revit can load only one. Uninstall the existing edition before switching.
+
+Setup installs the bundle in `%APPDATA%\Autodesk\ApplicationPlugins\BimpoBeta.bundle`.
+Each selected Revit version has a folder under `Contents\<year>\` containing the add-in
+manifest, the Bimpo assemblies, opening families, shared parameters, and offline help.
+
+To uninstall, open **Windows Settings → Apps → Installed apps**, find **Bimpo Beta**,
+and choose **Uninstall**. Your settings remain in `%APPDATA%\Bimpo\RevitToolkit`.
+
+### Beta expiry
+
+Beta 0.3.0 works through **June 17, 2027, at 11:59 PM Manila time (UTC+8)**.
+Starting June 4, Bimpo displays one reminder per Revit session. At midnight on June 18
+(16:00 UTC on June 17), Bimpo disables open tool windows and blocks new commands and
+queued operations. Install an updated build to continue. The offline check uses the
+workstation clock.
 
 ## Features
 
@@ -30,6 +52,7 @@ Revit 2027 toolkit with builds for Revit 2025.5 and 2026.5, targeting .NET 10 on
 | MEP | [MEP Connector Stub-out](#mep-connector-stub-out), [Elbows](#elbows), [Disconnect](#disconnect) |
 | Structure | [Rebars](#rebars), [Rebar Schedule](#rebar-schedule) |
 | Documentation | [Navisworks exporter](#navisworks-exporter), [Printpo](#printpo), [Sheetpo](#sheetpo), [Pattern Maker](#pattern-maker) |
+| Intelligence | [Delta](#delta), [Ripple](#ripple), [Headroom](#headroom), [Freeze](#freeze) |
 
 Revit owns the tool windows. Modeless project windows close on a project switch or document
 close. When a tool asks you to pick in Revit, its window hides and comes back on **Finish** or
@@ -269,7 +292,7 @@ redraw it. Pile cap and beam schedules aren't available yet.
 ### Navisworks exporter
 
 Install the Autodesk NWC Export Utility matching your Revit year, then choose
-**Bimpo → Documentation → Navisworks Exporter**.
+**Bimpo Beta → Documentation → Navisworks Exporter**.
 
 | Tab | Workflow |
 | --- | --- |
@@ -312,22 +335,173 @@ the selected changes; View List imports apply eligible changes after workbook ma
 | **Create Pattern** | Create the fill pattern, or replace one of the same name and type. **Create filled region** also makes a filled region type and a sample region beside the lines. |
 | **Export PAT File** | Save the pattern as a `.pat` file in millimetres or inches. |
 
+### Delta
+
+Use Delta to compare the current host model with an earlier version.
+
+| Action | Workflow |
+| --- | --- |
+| **Save baseline** | Open a saved project before editing. Give the baseline a unique name. Delta and Ripple share the active baseline. |
+| **Compare** | After editing, reopen Delta and compare. Filter **Changes** by level or result. Check possible replacements in **Match** before running Ripple. |
+| **Model Preview** | Compare the previous and current element bounds. Use **Show in Revit** to inspect an element that still exists. |
+| **Manage Baselines** | Switch, rename, delete, or exchange baselines as JSON. Exports contain model identifiers and element details. Review decisions stay local. Deleting a baseline also deletes its review history. |
+
+### Ripple
+
+Use Ripple to find elements near a change. For example, after moving a duct, check
+whether any hangers remain along its previous route.
+
+| Action | Workflow |
+| --- | --- |
+| **Analyze** | Select a Delta baseline and run the analysis. **Element** identifies the potentially affected element. **Detail** shows which change triggered the result and whether it involved the old or new position. |
+| **Inspect** | **Box overlap** means the bounding boxes touch or intersect. **Nearby** means the gap along each axis is at most 100 mm. Verify the geometry in Revit before reporting a clash. |
+| **Review** | Select **Flag** for follow-up or **Mark reviewed** after checking. Use **Export CSV** to share the filtered results. |
+
+### Headroom
+
+Headroom samples vertical clearance from each placed room’s level plus its base offset.
+Small obstructions can fall between samples. Use closer spacing where needed.
+
+| Action | Workflow |
+| --- | --- |
+| **Prepare the view** | Open an orthographic 3D view, disable the section box, and show the relevant overhead elements and links. Hidden faces cannot be measured. |
+| **Settings** | The default minimum is 2,100 mm with a 25 mm warning margin. Choose **Quick** (1,500 mm), **Standard** (500 mm), **Detailed** (250 mm), or custom grid spacing. |
+| **Check** | Filter by level or result. Review the minimum clearance, obstruction, and number of samples that hit an overhead face. |
+| **Create Section** | Select one measured room or check several rows. Clear any **Unknown** rows first. Bimpo creates a dimensioned section for each finding and updates an existing Bimpo section for the same room and obstruction. |
+| **Verify** | Check the annotated measurement against the model and finished floor. After edits, return to the 3D view, run **Check** again, and regenerate the section. |
+
+| Result | Meaning with default settings |
+| --- | --- |
+| **Fail** | At least one measurement is below 2,100 mm. |
+| **Unknown** | No sample returned a measurement. Check room boundaries and view visibility. |
+| **Incomplete** | Some samples missed and none of the measured points failed. |
+| **Near limit** | All samples hit and the minimum is between 2,100 mm and 2,125 mm, excluding 2,125 mm. |
+| **Pass** | All samples hit and the minimum is at least 2,125 mm. |
+
+Open **Settings** from any Intelligence tool to change the section template, scale,
+crop margin, and minimum far clip. **Reset to defaults** preserves approvals, baselines,
+and review decisions. Settings apply to the current project and Windows profile.
+
+### Freeze
+
+Freeze records an approved condition for later review. It does not lock or restore elements.
+
+| Action | Workflow |
+| --- | --- |
+| **Create Freeze** | Name the approval, confirm the approver, and choose the entire model, preselected elements, a category, a level, a workset, a saved selection filter, or a system. Freeze approvals are separate from Delta baselines. |
+| **Check Deviations** | Review moved, modified, or missing elements. A replacement with a new identity leaves the approved element marked missing. Newly added identities are excluded. |
+| **Review** | Compare approved and current bounds in **Model Preview**. Select **Flag** or **Accept deviation**. Accepting a deviation preserves the approved snapshot. Export filtered results with **Export CSV**. |
+| **Manage Freezes** | Inspect approvals, decisions, and outstanding deviations. Rename an approval or remove it along with its history. |
+
+## Changelog
+
+### Beta 0.3.0
+
+**December 17, 2026** · Changes since Beta 0.2.0
+
+#### Added
+
+- **Intelligence** brings together [Delta](#delta), [Ripple](#ripple), [Headroom](#headroom), and [Freeze](#freeze) for model comparison, impact reviews, clearance checks, and approval tracking.
+- **Select by Category**, **Isolate**, and **Match Graphics** provide new view and selection tools.
+- **Pattern Maker** converts detail lines into fill patterns and exports `.pat` files.
+- **Foundation Rebar**, **Rebar Schedule**, **Rebar Coordination Rules**, and **Rebar Clash Check** extend structural detailing and review.
+- Beam reinforcement now supports automatic span detection and lap splicing. Wall and slab tools add cross-ties, end and edge U-bars, and chairs.
+- **Navisworks Batch Export** supports saved settings, workset selection, and CSV reports.
+- MEP tools add 45° elbows up, left, and right, plus multi-element disconnection.
+- Offline help is available through **F1** and the title bar help button.
+- Revit 2023 and 2024 are now supported.
+
+#### Fixed
+
+- Corrected rebar preview orbit direction, resizing, concrete face offsets, and stirrup start positions.
+- Improved bar placement at intersections between beams, columns, walls, slabs, and pile caps.
+- Corrected repeated downward 45° elbow placement.
+- Navisworks retries damaged models with Audit, blocks Desktop Connector copies of cloud models, and preserves exports if temporary folder cleanup fails.
+- Printpo refreshes sheet information after model edits. Tool windows hide during Revit selection.
+- Corrected the default installer output directory.
+
+#### Changed
+
+- Updated tool title bars and ribbon icons for light and dark themes.
+- Rebar tools now offer full-size 3D previews, Revit-style navigation, and shared inputs from a reference host.
+- Navisworks Exporter now groups controls under **This Model**, **Batch**, and **Settings**.
+- Printpo previews filenames as you edit and blocks export when a selected name is invalid.
+- Sheetpo refreshes only affected sheets and views when applying changes.
+- All updates of Revit 2025 and 2026 are supported. Setup installs a per-user bundle for selected versions.
+
+#### Removed
+
+- Revit 2027 support, the manual Printpo preview button, legacy vector ribbon icons, and separate per-version add-in installation.
+
+### Beta 0.2.0
+
+**December 6, 2026** · Changes since Beta 0.1.0
+
+#### Added
+
+- **Datum Checker** audits host grids and levels independently or against linked models and applies selected host corrections.
+- **Beam Opening** and **Column Opening** cut architectural walls, floors, and ceilings for linked structural elements.
+- **Elbows** creates 90° bends in four directions and downward 45° bends. **Disconnect** separates an element from connected runs.
+- **Column Rebar**, **Beam Rebar**, **Wall Rebar**, and **Slab Rebar** support reinforcement previews and batch creation.
+- **Navisworks Exporter** exports a model, active 3D view, or selection to NWC.
+- Added support for Revit 2027.
+
+#### Fixed
+
+- Corrected Link Checker status reporting, shared site detection, survey point calculations, and selection after pin changes.
+- Corrected grid matching, rounding discrepancies, decimal comma handling, and fixes applied outside the active Datum Checker tab.
+- Corrected reinforcement measurements for rotated members and column tie spacing within available cover.
+- Corrected left and right elbow direction and skipped beams running along walls when finding openings.
+
+#### Changed
+
+- Added dedicated Architecture, MEP, and Structure panels. Moved **MEP Connector Stub-out** to MEP.
+- Updated Datum Checker tables, structural opening previews, host selection, and the ready-to-place count in Element by Coordinates.
+- Elbow leg lengths now adapt to the connected run. Buttons and input panels use consistent styles.
+
+#### Removed
+
+- No tools from Beta 0.1.0 were removed.
+
+### Beta 0.1.0
+
+**November 28, 2026** · Initial beta release
+
+#### Added
+
+- **CAD Manager**, **Worksets**, **Link Checker**, **ParaMaayos**, and **FamiLimpia** support model audits, parameter management, family renaming, and workset assignments.
+- **Wipes** identifies unused filters, templates, unplaced views and schedules, and rooms requiring cleanup.
+- **MEP Openings**, **MEP Connector Stub-out**, and **Element by Coordinates** support sleeves, blockouts, connector runs, and coordinate-based placement.
+- **Printpo** exports sheets with custom filenames and output settings. **Sheetpo** manages sheets, view placements, and revisions.
+- The initial beta includes Excel workflows, a per-user Windows installer, and a six-month validity period for Revit 2025.5+ and 2026.5+.
+
+#### Fixed
+
+- Corrected Link Checker comparisons of shared coordinates, base points, and placement offsets.
+- Made newly added shared parameter rows visible in the editor.
+
+#### Changed
+
+- Improved coordinate entry, parameter workbook labels, and bulk row selection.
+- Expanded Link Checker details and added progress feedback when opening Sheetpo.
+
+#### Removed
+
+- No user-facing removals were documented for the initial beta.
+
 ## Support and Feedback
 
-For installation help or to report a problem, include your Bimpo release version and your exact Revit ersion, and any error message you saw.
+For installation help or a bug report, include your Bimpo version, exact Revit version
+and update, steps to reproduce the issue, and any error message.
 
-Developer: https://github.com/devbydex
-
-Feedback: https://forms.gle/qqUbzfKQ9w91MaHQA
-
-Support: bimpo.solutions@gmail.com
-
-Donate: https://buymeacoffee.com/devbydex
-
-Copyright © 2026 Bimpo. All rights reserved.
+- [Send feedback](https://forms.gle/qqUbzfKQ9w91MaHQA)
+- [Email support](mailto:support@bimposolutions.com)
+- [Developer on GitHub](https://github.com/devbydex)
+- [Donate](https://buymeacoffee.com/devbydex)
 
 ## License
 
-Refer to the license terms accompanying the Bimpo release you download.
-Autodesk Revit and Microsoft .NET are supplied separately under their respective
-license terms.
+Refer to the license terms accompanying your Bimpo release. Autodesk Revit and
+Microsoft .NET are supplied separately under their respective license terms.
+
+Copyright © 2026 Bimpo. All rights reserved.
