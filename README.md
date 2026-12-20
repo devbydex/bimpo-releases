@@ -1,6 +1,6 @@
 # Bimpo — BIM Process Optimization
 
-**Beta 0.3.0** · Released December 17, 2026 · Windows x64
+**Beta 0.3.1** · Released December 21, 2026 · Windows x64
 
 Bimpo is an Autodesk Revit add-in for managing models, coordinating openings and
 reinforcement, reviewing design changes, and preparing sheets for issue. Open the
@@ -15,12 +15,12 @@ reinforcement, reviewing design changes, and preparing sheets for issue. Open th
 | 2023 and 2024 | .NET Framework 4.8 |
 | 2025 and 2026, including all updates | .NET 8 |
 
-Beta 0.3.0 does not support Revit 2027.
+Beta 0.3.1 does not support Revit 2027.
 
 ## Installation
 
-1. Close Revit and run `Bimpo-Setup-0.3.0-beta.exe`. Administrator rights are unnecessary.
-2. Select the Revit versions you want to use. You can select a version before installing Revit.
+1. Close Revit and run `Bimpo-Setup.exe`. Setup does not require administrator rights.
+2. Review and accept the license, then select the Revit versions you want to use. You can select a version before installing Revit.
 3. Finish setup, start Revit, and open **Bimpo Beta**. Run setup again to change the selected versions.
 
 Install only one edition of Bimpo at a time. The beta and Autodesk App Store editions
@@ -28,39 +28,41 @@ share an add-in ID, so Revit can load only one. Uninstall the existing edition b
 
 Setup installs the bundle in `%APPDATA%\Autodesk\ApplicationPlugins\BimpoBeta.bundle`.
 Each selected Revit version has a folder under `Contents\<year>\` containing the add-in
-manifest, the Bimpo assemblies, opening families, shared parameters, and offline help.
+manifest, the Bimpo assemblies, opening families, and shared parameters.
+All selected versions share one offline help site in `Contents\Help\`.
 
 To uninstall, open **Windows Settings → Apps → Installed apps**, find **Bimpo Beta**,
 and choose **Uninstall**. Your settings remain in `%APPDATA%\Bimpo\RevitToolkit`.
 
 ### Beta expiry
 
-Beta 0.3.0 works through **June 17, 2027, at 11:59 PM Manila time (UTC+8)**.
-Starting June 4, Bimpo displays one reminder per Revit session. At midnight on June 18
-(16:00 UTC on June 17), Bimpo disables open tool windows and blocks new commands and
-queued operations. Install an updated build to continue. The offline check uses the
+Beta 0.3.1 works through **June 21, 2027, at 11:59 PM Manila time (UTC+8)**.
+During the last 14 days, Bimpo displays one reminder per Revit session. At midnight
+on June 22 (16:00 UTC on June 21), Bimpo disables open tool windows and blocks new
+commands and queued operations. Install an updated build to continue. The offline check uses the
 workstation clock.
 
 ## Features
 
 | Panel | Tools |
 | --- | --- |
-| Model Management | [CAD Manager](#cad-manager), [Worksets](#worksets), [Link Checker](#link-checker), [Datum Checker](#datum-checker), [ParaMaayos](#paramaayos), [FamiLimpia](#familimpia), [Wipes](#wipes) |
-| View | [Select by Category](#select-by-category), [Isolate](#isolate), [Match Graphics](#match-graphics) |
-| Modelling | [MEP Openings](#mep-openings), [Element by Coordinates](#element-by-coordinates) |
-| Architecture | [Beam Opening](#beam-and-column-openings), [Column Opening](#beam-and-column-openings) |
-| MEP | [MEP Connector Stub-out](#mep-connector-stub-out), [Elbows](#elbows), [Disconnect](#disconnect) |
-| Structure | [Rebars](#rebars), [Rebar Schedule](#rebar-schedule) |
+| Model Management | [CAD Manager](#cad-manager), [ParaMaayos](#paramaayos), [FamiLimpia](#familimpia), [Worksets](#worksets), Checks ([Link Checker](#link-checker), [Datum Checker](#datum-checker)), [Wipes](#wipes) |
+| View | [By Category](#select-by-category), [Isolate](#isolate), [Match Graphics](#match-graphics) |
+| Modelling | [Element by Coordinates](#element-by-coordinates), [MEP Openings](#mep-openings), [Beam Openings](#beam-and-column-openings), [Column Openings](#beam-and-column-openings), [Elbows](#elbows), [Connector Stub-out](#mep-connector-stub-out), [Disconnect](#disconnect), [Rebar](#rebars), [Rebar Schedule](#rebar-schedule) |
 | Documentation | [Navisworks exporter](#navisworks-exporter), [Printpo](#printpo), [Sheetpo](#sheetpo), [Pattern Maker](#pattern-maker) |
 | Intelligence | [Delta](#delta), [Ripple](#ripple), [Headroom](#headroom), [Freeze](#freeze) |
+| Bimpo | About |
 
 Revit owns the tool windows. Modeless project windows close on a project switch or document
 close. When a tool asks you to pick in Revit, its window hides and comes back on **Finish** or
 **Esc**. Use Revit **Undo** to reverse committed model operations.
 
-Every tool has a help page with its steps, settings and messages. Select **?** in a window's
-title bar or press **F1** to open it in your browser. For tools without a window, hover over the
-ribbon button and press **F1**. The pages install with the add-in and work offline.
+Press **F1** or select **?** in a tool window to open its offline help page in your
+browser. For tools without a window, hover over the ribbon button and press **F1**.
+
+Help includes 46 animated walkthroughs across 38 topics. Select a timeline segment
+to jump to a step, or pause and replay an example. For release notes, open
+**Getting started → What’s new in 0.3.1-beta**.
 
 ### CAD Manager
 
@@ -212,8 +214,8 @@ point or start elevation and falls back to the lowest level.
 
 ### Beam and Column Openings
 
-**Beam Opening** cuts Wall Openings in architectural walls where linked beams pass through.
-**Column Opening** cuts Vertical Openings in architectural floors and ceilings where linked
+**Beam Openings** creates Wall Openings in architectural walls where linked beams pass through.
+**Column Openings** creates Vertical Openings in architectural floors and ceilings where linked
 columns pass through.
 
 | Step | Workflow |
@@ -341,10 +343,12 @@ Use Delta to compare the current host model with an earlier version.
 
 | Action | Workflow |
 | --- | --- |
+| **Settings → Tracking** | Set the movement and size tolerance and enter the Revit parameter names to track before saving a baseline. |
 | **Save baseline** | Open a saved project before editing. Give the baseline a unique name. Delta and Ripple share the active baseline. |
 | **Compare** | After editing, reopen Delta and compare. Filter **Changes** by level or result. Check possible replacements in **Match** before running Ripple. |
-| **Model Preview** | Compare the previous and current element bounds. Use **Show in Revit** to inspect an element that still exists. |
-| **Manage Baselines** | Switch, rename, delete, or exchange baselines as JSON. Exports contain model identifiers and element details. Review decisions stay local. Deleting a baseline also deletes its review history. |
+| **Model Preview** | Compare previous and current geometry. Drag to pan, Shift-drag to orbit in 3D, and scroll to zoom. Older baselines without geometry still support bounds and identity checks. |
+| **Manage Baselines** | Switch, rename, delete, or exchange baselines as JSON. Exports include model identifiers, tracked values, and geometry. Deleting a baseline also deletes its review history. |
+| **Review History** | Review Delta and Ripple decisions or export a filtered CSV. Bimpo stores decisions separately from snapshots. History is local by default and can be shared. |
 
 ### Ripple
 
@@ -353,22 +357,26 @@ whether any hangers remain along its previous route.
 
 | Action | Workflow |
 | --- | --- |
+| **Settings → Models & Categories** | Choose the host or loaded links, select affected categories, and set the search distance (100 mm by default). |
 | **Analyze** | Select a Delta baseline and run the analysis. **Element** identifies the potentially affected element. **Detail** shows which change triggered the result and whether it involved the old or new position. |
-| **Inspect** | **Box overlap** means the bounding boxes touch or intersect. **Nearby** means the gap along each axis is at most 100 mm. Verify the geometry in Revit before reporting a clash. |
+| **Model Preview** | Inspect the changed and affected geometry. **Overlap** indicates an estimated intersection, **Touching** a gap of at most 0.01 mm, and **Nearby** a gap within the search distance. **Unverified** means geometry was unavailable. Verify results in Revit. |
 | **Review** | Select **Flag** for follow-up or **Mark reviewed** after checking. Use **Export CSV** to share the filtered results. |
 
 ### Headroom
 
-Headroom samples vertical clearance from each placed room’s level plus its base offset.
-Small obstructions can fall between samples. Use closer spacing where needed.
+Headroom measures vertical clearance above rooms, MEP spaces, or floors. For rooms
+and spaces, sampling starts at the level plus the base offset. For floors, it starts
+at the highest top face at each sample point plus the finish offset.
 
 | Action | Workflow |
 | --- | --- |
-| **Prepare the view** | Open an orthographic 3D view, disable the section box, and show the relevant overhead elements and links. Hidden faces cannot be measured. |
-| **Settings** | The default minimum is 2,100 mm with a 25 mm warning margin. Choose **Quick** (1,500 mm), **Standard** (500 mm), **Detailed** (250 mm), or custom grid spacing. |
-| **Check** | Filter by level or result. Review the minimum clearance, obstruction, and number of samples that hit an overhead face. |
-| **Create Section** | Select one measured room or check several rows. Clear any **Unknown** rows first. Bimpo creates a dimensioned section for each finding and updates an existing Bimpo section for the same room and obstruction. |
-| **Verify** | Check the annotated measurement against the model and finished floor. After edits, return to the 3D view, run **Check** again, and regenerate the section. |
+| **Models & Categories** | Select sources and obstructions in the host or loaded links. Choose levels and obstruction categories. |
+| **Settings** | The default minimum is 2,100 mm with a 25 mm warning margin. Reduce grid spacing to catch smaller obstructions between samples. |
+| **Check** | Bimpo creates a temporary 3D view and removes it after measurement. Only visible faces count. Check link loading, phases, and visibility if measurements are missing. |
+| **By source** | Review the lowest clearance for each source. |
+| **By obstruction** | List each distinct obstruction below the minimum per source and any sources without measurements. Passing sources are omitted. |
+| **Create Section** | Select one measured finding or check several rows. Clear any **Unknown** rows first. Bimpo creates a dimensioned section for each finding or updates the existing section for the same source and obstruction. |
+| **Verify** | Check the annotated measurement against the model and finished floor. After edits, run **Check** again and regenerate the section. |
 
 | Result | Meaning with default settings |
 | --- | --- |
@@ -388,12 +396,25 @@ Freeze records an approved condition for later review. It does not lock or resto
 
 | Action | Workflow |
 | --- | --- |
+| **Settings → Tracking** | Set tolerances and choose parameters for new approvals. Enable addition checks to find new elements within a saved scope. |
 | **Create Freeze** | Name the approval, confirm the approver, and choose the entire model, preselected elements, a category, a level, a workset, a saved selection filter, or a system. Freeze approvals are separate from Delta baselines. |
-| **Check Deviations** | Review moved, modified, or missing elements. A replacement with a new identity leaves the approved element marked missing. Newly added identities are excluded. |
-| **Review** | Compare approved and current bounds in **Model Preview**. Select **Flag** or **Accept deviation**. Accepting a deviation preserves the approved snapshot. Export filtered results with **Export CSV**. |
-| **Manage Freezes** | Inspect approvals, decisions, and outstanding deviations. Rename an approval or remove it along with its history. |
+| **Check Deviations** | Review moved, modified, or missing elements. A replacement with a new identity leaves the approved element marked missing. Fixed preselections cannot gain elements. To check for additions in older approvals without scope identifiers, recapture the scope first. |
+| **Review** | Compare approved and current geometry in **Model Preview**. Select **Flag** or **Accept deviation** and enter a reason. Accepting a deviation preserves the approved snapshot. Export filtered results with **Export CSV**. |
+| **Manage Freezes** | Inspect approvals, decisions, and outstanding deviations. Import, export, or rename an approval, or remove it along with its history. |
 
 ## Changelog
+
+### Beta 0.3.1
+
+**December 21, 2026** · Changes since Beta 0.3.0
+
+- [Delta](#delta) compares captured geometry and tracked parameter values. **Model Preview** supports pan, orbit, and zoom. Reviewers can share decision history separately from snapshots.
+- [Ripple](#ripple) checks nearby geometry at both the old and new positions. Choose models, categories, and a search distance.
+- [Headroom](#headroom) checks rooms, MEP spaces, and floors in host and linked models using a temporary 3D view. Review results by source or obstruction.
+- [Freeze](#freeze) adds configurable tolerances, parameter tracking, and optional checks for additions within a saved scope.
+- Offline help adds 46 animated walkthroughs across 38 topics. Setup now includes license acceptance and installs one shared help folder.
+- **Model Management** groups tools under **Worksets**, **Checks**, and **Wipes**. Find openings, routing, and reinforcement alongside coordinate placement in **Modelling**.
+- Website and support links now use the Bimpo Solutions domain.
 
 ### Beta 0.3.0
 
@@ -494,6 +515,7 @@ Freeze records an approved condition for later review. It does not lock or resto
 For installation help or a bug report, include your Bimpo version, exact Revit version
 and update, steps to reproduce the issue, and any error message.
 
+- [Bimpo Solutions](https://bimposolutions.com)
 - [Send feedback](https://forms.gle/qqUbzfKQ9w91MaHQA)
 - [Email support](mailto:support@bimposolutions.com)
 - [Developer on GitHub](https://github.com/devbydex)
