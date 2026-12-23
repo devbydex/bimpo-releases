@@ -70,8 +70,6 @@ to jump to a step, or pause and replay an example. For release notes, open
 
 **December 21, 2026** · Notes updated December 23, 2026 · Changes since Beta 0.3.0 
 
-## Changelog
-
 ### Added
 
 - **Beta update notifications** — On Revit startup, Bimpo Beta checks for new releases in the background, at most once every 24 hours across installed Revit versions. When a newer release is available, Bimpo shows one notification for that version. Select **View release** to open its release page.
