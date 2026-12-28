@@ -1,6 +1,6 @@
 # Bimpo — BIM Process Optimization
 
-**Beta 0.3.1** · Released December 21, 2026 · Notes updated December 23, 2026 · Windows x64
+**Beta 0.4.0** · Released December 28, 2026 · Windows x64
 
 Bimpo is an Autodesk Revit add-in for managing models, coordinating openings and
 reinforcement, reviewing design changes, and preparing sheets for issue. Open the
@@ -14,8 +14,6 @@ reinforcement, reviewing design changes, and preparing sheets for issue. Open th
 | --- | --- |
 | 2023 and 2024 | .NET Framework 4.8 |
 | 2025 and 2026, including all updates | .NET 8 |
-
-Beta 0.3.1 does not support Revit 2027.
 
 ## Installation
 
@@ -64,150 +62,136 @@ Help includes 46 animated walkthroughs across 38 topics. Select a timeline segme
 to jump to a step, or pause and replay an example. For release notes, open
 **Getting started → What’s new in 0.3.1-beta**.
 
-## Changelog
+# Changelog
 
-### Beta 0.3.1
+Released December 28, 2026 · Changes since Beta 0.3.1
 
-**December 21, 2026** · Notes updated December 23, 2026 · Changes since Beta 0.3.0 
+## Added
 
-### Added
+- **Progress and Cancel** — Long runs of **MEP Openings**, **Rebar Clash Check**, **Rebar Schedule**, **ParaMaayos**, **FamiLimpia**, **Sheetpo**, and **Printpo** show the current step and can be cancelled. MEP Openings and FamiLimpia then undo the whole run. ParaMaayos, Sheetpo, and Printpo keep what is finished.
+- **Question before closing** — **ParaMaayos**, **FamiLimpia**, **MEP Openings**, and **Sheetpo** ask before you close them with changes that aren't applied or saved.
+- **CAD Manager** — **Refresh** reloads the list. CAD links without an instance are listed as **Not placed**, and you can delete them.
+- **Wipes** — All four tools have a search box. In **Rooms Cleanup**, **Select in Revit** shows the highlighted room.
+- **ParaMaayos** — Every table has a search box, and the Apply buttons show how many changes are waiting.
+- **FamiLimpia** — **Match case** makes find and replace tell upper from lower case.
+- **Match Graphics** — **Pick several targets at once** lets you click or box-select all targets before they change.
+- **MEP Openings**
+  - Pipes, ducts, conduits, and cable trays that cross a wall or floor up to 5° off square now get an opening with room for the slope. Steeper ones are reported with their angle.
+  - **Count insulation on both sides** keeps the full clearance around insulated services. It is off by default.
+  - **Results** can be filtered by status and saved with **Export CSV…**. The check box in the header selects every obsolete opening that isn't locked.
+- **Element by Coordinates**
+  - Place columns with a top level and work-plane families, and turn what you place with **Rotation (°)**.
+  - **Paste** rows from Excel or use **Open CSV…**.
+  - Placed rows are marked and left out of the next run until you change them.
+  - **Join ends with neighbours** lets Revit join walls, beams, and braces with what they meet.
+- **Connector Stub-out** — Enter a stub length from 10 to 10,000 mm. The tool uses the elements you already selected and says when none of them has an open connector.
+- **Slab Rebar** — U-bars also go along the straight edges of openings of 300 mm or more, and along the free part of an edge that is only partly supported.
+- **Rebar Schedule** — Choose the text type, and show the concrete strength in psi or MPa. When the ties at the two ends of a column differ, both spacings are written.
+- **Sheetpo**
+  - **Batch Actions** has **Renumber** and **Find and Replace** for sheet names.
+  - **Copy Notes, Symbols and Images** takes these over when you duplicate a sheet.
+  - **View Manager** has lists for **Detail Level**, **Discipline**, **Parts Visibility**, **Show Hidden Lines**, and **Underlay Orientation**.
+- **Printpo** — **Clean up names** replaces characters that Windows doesn't allow in file names. **Rename Set** renames a sheet set.
+- **Navisworks Exporter**
+  - **Include linked CAD files** exports linked DWG and other CAD files with the model. It is on by default.
+  - In a batch, each model can have its own **NWC name**.
+  - **This model** remembers its output folder, and a finished export offers **Open the folder**.
+- **Pattern Maker** — Arcs, circles, splines, and lines at odd angles become part of the pattern. A larger tile adds space around the lines.
+- **Delta** — **Certain** marks pairs of the same type within 100 mm when no other element of that type is as close. **Confirm All Certain** confirms all that are listed.
+- **Headroom** — Choose the **Phase** whose rooms or spaces are checked. The status line counts those without an area and those in other phases.
 
-- **Beta update notifications** — On Revit startup, Bimpo Beta checks for new releases in the background, at most once every 24 hours across installed Revit versions. When a newer release is available, Bimpo shows one notification for that version. Select **View release** to open its release page.
-- **Intelligence tools** — Added analysis and review options across all four tools.
-  - **Delta** compares element geometry and tracked parameter values between model snapshots.
-  - **Ripple** lets you select host and linked models, filter affected categories, and set search distances.
-  - **Headroom** checks rooms, MEP spaces, and floor surfaces, including those in linked models. Results can be grouped by source or listed by individual obstruction.
-  - **Freeze** lets you set tracking tolerances, select approval parameters, and detect additions within saved scopes.
-- **Shared review history** records reviewer names, timestamps, and decisions.
-- **Beam Openings and Column Openings** now have **Model Scope** and **Results** tabs with level selection, linked model selection, and opening previews.
-- **Sheetpo** supports sorting by sheet number or sheet name in both the Sheet List and the View List.
-- **Offline Help** includes animated walkthroughs with playback controls and step-by-step examples.
+## Fixed
 
-### Fixed
+- **All tools**
+  - A command that fails shows its error once instead of twice, and an error in a window's button is shown in a message.
+  - Tool windows stay open when you cancel closing a project.
+- **CAD Manager** — Lists CAD files that are linked from Autodesk Docs, with their path there. **Show in 3D** says which view it uses.
+- **Wipes and CAD Manager** — One item that has to stay no longer blocks the whole deletion. It is left out and named. **Cancel** keeps your ticks.
+- **Unused Views** — No longer lists the starting view, keynote schedules, or panel schedules and schedules filtered by sheet that are on sheets.
+- **Unused View Templates** — No longer lists panel schedule templates or the template that a view type gives to its new views.
+- **Unused Filters** — **Select All** skips saved selections.
+- **Rooms Cleanup** — Checks duplicate numbers within each phase and design option. **Select All** skips placed rooms that only have a duplicate number.
+- **Import Worksets** — Says at once that a project needs worksharing. Rows that need nothing say **No change**, and after an import every row says what it would do now.
+- **Link Checker** — Reads the status of links from Autodesk Docs. **Note** says why a link can't be checked and what helps.
+- **Datum Checker** — Says **Nothing to compare** when no link could be compared, and gives the reason for each mismatch. Elevations count from the host's Project Base Point.
+- **ParaMaayos**
+  - Imports shared parameters that only a loaded family uses.
+  - Reads typed lengths and other measures in the project's units for every family.
+  - Asks before a parameter is deleted and says how many elements or types hold a value.
+  - In the Family Editor, each Apply is one Undo step, and an Excel import stages only the values that differ.
+- **Isolate** — Keeps the members of groups, assemblies, curtain walls, stairs, railings, beam systems, and trusses visible. In a copy with detailing, the copied dimensions, tags, and notes stay visible too.
+- **Match Graphics** — A target that Revit refuses no longer undoes the others.
+- **Select by Category** — **Entire project** lists only categories with placed elements.
+- **Beam Openings and Column Openings** — Openings that are still needed are no longer offered for removal when you find beams or columns again or select **Reload**. The gap starts with the one that your openings already have.
+- **MEP Openings**
+  - A service that is too large for its sleeve with insulation gets the next larger sleeve.
+  - Openings of a link that was removed and added again are matched to the new link, instead of being made a second time.
+  - A service through a curved or curtain wall is reported with the reason instead of failing.
+  - Failed runs and openings give Revit's reason.
+  - The tool opens in projects where two users saved its settings separately for the first time.
+  - The name after **Active view** follows the view you open.
+- **Element by Coordinates** — Names every row that needs a change at once, and accepts decimal commas when Windows uses them. When a value can't be converted to another unit, the list goes back to the unit in use.
+- **Connector Stub-out and Elbows** — Stubs, elbows, and new legs get the insulation and lining of their run.
+- **Rebar tools**
+  - Elements that can't get bars are left out and named, and one element that Revit refuses no longer undoes the others.
+  - Running a tool again asks whether to replace the bars it made before.
+  - Wall ties stay out of openings and below sloped tops.
+  - Column ties beside a sloping member are kept.
+  - **Column Rebar** measures its tie zones from the faces of beams and slabs, so the ties below a deep beam keep the top zone's spacing. The uniform layout ends below the beam too.
+- **Rebar Clash Check** — Also lists clashes with elements outside the selection or view.
+- **Rebar Schedule** — Reads joint ties with their own spacing and leaves out steel, wood, and aluminium columns without rebar. Cells grow with the text.
+- **Sheetpo**
+  - Views that an Excel import places without a position take a free place instead of lying on top of each other.
+  - The number of a placeholder sheet counts as taken, and the message names that sheet.
+  - The question before deleting sheets no longer has a wide gap in its text. The same gap is closed in three texts of **MEP Openings**.
+- **Printpo** — A sheet without a clear paper size is left out of the PDF only. Shorter temporary names help with long folder paths.
+- **Navisworks Exporter**
+  - File names come from the central model instead of your local copy. Models that would save as the same file are asked about first.
+  - A target file that is read-only or open in Navisworks is found before the export starts.
+  - The batch report says when a cloud model was exported with all its worksets.
+- **Pattern Maker** — No longer changes an existing filled region type that shows another pattern.
+- **Headroom**
+  - Measures with every open workset and without view filters, so a hidden duct can't make a room pass.
+  - Heights start at the finished floor. Points where something stands on the floor count as occupied.
+- **Headroom and Ripple** — Links that you add to the project later are checked too, and so are new levels in Headroom. The status line says when a link isn't loaded.
+- **Freeze** — A level includes its beams and braces, and a system includes the equipment that serves another system too. This applies to new freezes.
+- **Delta, Ripple, Headroom, and Freeze**
+  - Reviews also show for colleagues who work in their own local copy.
+  - The level filter goes from the lowest level up.
+  - When a shared folder is offline, Bimpo asks after about five seconds whether to use your local journal.
+- **Beta update notifications** — A check that fails is repeated at the next startup.
 
-- **Link Checker** now accounts for each link’s placement in host coordinates when calculating point alignment.
-- **Link Checker and Datum Checker** now load their branding correctly in the beta edition.
-- **MEP Openings** now displays model names and clears individual level selections when you reselect **All Levels**.
-- Fixed issues saving opening metadata and reading opening data from earlier versions.
-- **Sheetpo** now preserves the correct sheet information and checkbox states when scrolling through long lists. Newly added or duplicated sheets are brought into view.
-- **Offline Help** preserves the sidebar’s scroll position when switching tools.
-- Website and support links now use the current address without `www`.
+## Changed
 
-### Changed
+- **Ribbon buttons** — Clicking the button of a tool that is already open brings its window to the front. The rebar tools and **Beam Openings** and **Column Openings** then also take the elements you selected.
+- **ParaMaayos, MEP Openings, and Sheetpo** hide with their waiting changes when you switch projects and come back with their project.
+- **FamiLimpia and Sheetpo** leave out what a colleague is working on and name the colleague.
+- **MEP Openings** — In a floor, a grouped blockout turns with its services, or with the floor's edges when all of them are round, so it is no larger than needed. In a building that is turned in plan, blockouts from earlier versions change on the next run. Locked openings stay as they are.
+- **Slab Rebar** — U-bars at openings are on by default. Clear **Also at openings of 300 mm or more** to leave them out.
+- **Connector Stub-out** — Asks for the length before it creates stubs. It starts at 250 mm and remembers your last one.
+- **Column Rebar, Beam Rebar, and Slab Rebar** — Ties and stirrups of a zone and rows of chairs are sets, unless hooks alternate. A tag then shows their count and spacing.
+- **Headroom** — Checks the rooms or spaces of the last phase that has any, unless you choose another phase or **All phases**. **Floor offset** counts for every method. **Furniture** is off by default; if you chose categories in an earlier beta, clear it yourself or choose **Restore defaults**.
+- **Beta update notifications** — A newer release is named again once a week until you install it.
+- **Shared journals** — Update everyone who shares a journal folder at the same time. Beta 0.3.1 doesn't show reviews saved by this version.
+- **Less waiting**
+  - **Wipes and CAD Manager** work out a deletion once instead of twice, and long tables count their rows once after **Select All**.
+  - **MEP Openings** leaves unchanged openings as they are and groups many services faster.
+  - **Beam Openings and Column Openings** compare only elements that are near each other and cut all openings in one step.
+  - **Rebar Clash Check** checks many elements with one search, **Beam Rebar** looks for the next beams only nearby, and **Rebar Schedule** opens before it reads the bars of every column.
+  - **ParaMaayos** reads project values once, writes them together, and finds parameter descriptions with fewer searches. Long type lists build only the rows you see.
+  - **FamiLimpia** reads placed elements only for its **Worksets** tab.
+  - **Sheetpo** reads the project again only after changes that its lists show.
+  - **Printpo** reads only the parameters that your file names use, and updates the preview after a pause in typing.
+  - **Delta, Ripple, Headroom, and Freeze** save the shapes of a review once, so review files grow more slowly.
+- **Offline Help** covers the new options, with updated pictures and walkthroughs.
+- Beta validity extends through **June 28, 2027 at 23:59 (UTC+08:00)**.
 
-- **Link Checker and Datum Checker** now use read-only comparison tables with dedicated settings and standalone HTML report exports. Both windows use standard Bimpo tool headers and larger text.
-  - **Link Checker** separates **Links** and **Alignment**. Review host coordinates, compare host and linked Project Base Points and Survey Points, verify shared coordinates, and set position and angle tolerances.
-  - **Datum Checker** separates **Levels** and **Grids**. Compare host and linked datums, review alignment summaries, filter issues, set matching rules and tolerances independently for levels and grids, and choose what to include in the report.
-- **Model Preview** shows more detailed element geometry and measured contacts, with pan, orbit, and zoom controls.
-- Model snapshots and review records are stored separately so teams can share review decisions independently.
-- **Headroom** now prepares its temporary 3D view automatically.
-- **Sheetpo** loads faster and uses natural sheet number ordering.
-- The ribbon now groups **Worksets**, **Checks**, and **Wipes** into compact menus, adds separators between modelling tools, and stacks tools in the **View**, **Documentation**, and **Intelligence** panels.
-- **Offline Help** now covers the redesigned checker workflows and HTML report exports.
-- The redesigned beta installer uses the filename `Bimpo-Setup.exe` and installs a dedicated `BimpoBeta.bundle` for Revit 2023–2026.
-- Beta validity extends through **June 21, 2027 at 23:59 (UTC+08:00)**.
+## Removed
 
-### Removed
+- No tools were removed.
+- **Connector Stub-out** — The fixed stub length of 250 mm.
+- **Printpo** — Its own progress window. It now uses the same one as the other tools.
 
-- **Link Checker** — CAD, PDF, and image review tabs and direct pinning controls.
-- **Datum Checker** — Direct host datum corrections, automatic plan view renaming, and linked reference model selection.
-- **Offline Help** — Duplicate Help folders for individual Revit versions.
-- **Headroom** — The requirement to prepare an orthographic 3D view manually.
-- **Installation** — The requirement to uninstall the official Bimpo release before installing Bimpo Beta.
-
-### Beta 0.3.0
-
-**December 17, 2026** · Changes since Beta 0.2.0
-
-#### Added
-
-- **Intelligence** brings together [Delta](#delta), [Ripple](#ripple), [Headroom](#headroom), and [Freeze](#freeze) for model comparison, impact reviews, clearance checks, and approval tracking.
-- **Select by Category**, **Isolate**, and **Match Graphics** provide new view and selection tools.
-- **Pattern Maker** converts detail lines into fill patterns and exports `.pat` files.
-- **Foundation Rebar**, **Rebar Schedule**, **Rebar Coordination Rules**, and **Rebar Clash Check** extend structural detailing and review.
-- Beam reinforcement now supports automatic span detection and lap splicing. Wall and slab tools add cross-ties, end and edge U-bars, and chairs.
-- **Navisworks Batch Export** supports saved settings, workset selection, and CSV reports.
-- MEP tools add 45° elbows up, left, and right, plus multi-element disconnection.
-- Offline help is available through **F1** and the title bar help button.
-- Revit 2023 and 2024 are now supported.
-
-#### Fixed
-
-- Corrected rebar preview orbit direction, resizing, concrete face offsets, and stirrup start positions.
-- Improved bar placement at intersections between beams, columns, walls, slabs, and pile caps.
-- Corrected repeated downward 45° elbow placement.
-- Navisworks retries damaged models with Audit, blocks Desktop Connector copies of cloud models, and preserves exports if temporary folder cleanup fails.
-- Printpo refreshes sheet information after model edits. Tool windows hide during Revit selection.
-- Corrected the default installer output directory.
-
-#### Changed
-
-- Updated tool title bars and ribbon icons for light and dark themes.
-- Rebar tools now offer full-size 3D previews, Revit-style navigation, and shared inputs from a reference host.
-- Navisworks Exporter now groups controls under **This Model**, **Batch**, and **Settings**.
-- Printpo previews filenames as you edit and blocks export when a selected name is invalid.
-- Sheetpo refreshes only affected sheets and views when applying changes.
-- All updates of Revit 2025 and 2026 are supported. Setup installs a per-user bundle for selected versions.
-
-#### Removed
-
-- Revit 2027 support, the manual Printpo preview button, legacy vector ribbon icons, and separate per-version add-in installation.
-
-### Beta 0.2.0
-
-**December 6, 2026** · Changes since Beta 0.1.0
-
-#### Added
-
-- **Datum Checker** audits host grids and levels independently or against linked models and applies selected host corrections.
-- **Beam Opening** and **Column Opening** cut architectural walls, floors, and ceilings for linked structural elements.
-- **Elbows** creates 90° bends in four directions and downward 45° bends. **Disconnect** separates an element from connected runs.
-- **Column Rebar**, **Beam Rebar**, **Wall Rebar**, and **Slab Rebar** support reinforcement previews and batch creation.
-- **Navisworks Exporter** exports a model, active 3D view, or selection to NWC.
-- Added support for Revit 2027.
-
-#### Fixed
-
-- Corrected Link Checker status reporting, shared site detection, survey point calculations, and selection after pin changes.
-- Corrected grid matching, rounding discrepancies, decimal comma handling, and fixes applied outside the active Datum Checker tab.
-- Corrected reinforcement measurements for rotated members and column tie spacing within available cover.
-- Corrected left and right elbow direction and skipped beams running along walls when finding openings.
-
-#### Changed
-
-- Added dedicated Architecture, MEP, and Structure panels. Moved **MEP Connector Stub-out** to MEP.
-- Updated Datum Checker tables, structural opening previews, host selection, and the ready-to-place count in Element by Coordinates.
-- Elbow leg lengths now adapt to the connected run. Buttons and input panels use consistent styles.
-
-#### Removed
-
-- No tools from Beta 0.1.0 were removed.
-
-### Beta 0.1.0
-
-**November 28, 2026** · Initial beta release
-
-#### Added
-
-- **CAD Manager**, **Worksets**, **Link Checker**, **ParaMaayos**, and **FamiLimpia** support model audits, parameter management, family renaming, and workset assignments.
-- **Wipes** identifies unused filters, templates, unplaced views and schedules, and rooms requiring cleanup.
-- **MEP Openings**, **MEP Connector Stub-out**, and **Element by Coordinates** support sleeves, blockouts, connector runs, and coordinate-based placement.
-- **Printpo** exports sheets with custom filenames and output settings. **Sheetpo** manages sheets, view placements, and revisions.
-- The initial beta includes Excel workflows, a per-user Windows installer, and a six-month validity period for Revit 2025.5+ and 2026.5+.
-
-#### Fixed
-
-- Corrected Link Checker comparisons of shared coordinates, base points, and placement offsets.
-- Made newly added shared parameter rows visible in the editor.
-
-#### Changed
-
-- Improved coordinate entry, parameter workbook labels, and bulk row selection.
-- Expanded Link Checker details and added progress feedback when opening Sheetpo.
-
-#### Removed
-
-- No user-facing removals were documented for the initial beta.
 
 ## Support and Feedback
 
