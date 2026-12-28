@@ -1,7 +1,5 @@
 # Bimpo — BIM Process Optimization
 
-**Beta 0.4.0** · Released December 28, 2026 · Windows x64
-
 Bimpo is an Autodesk Revit add-in for managing models, coordinating openings and
 reinforcement, reviewing design changes, and preparing sheets for issue. Open the
 **Bimpo Beta** ribbon tab to find the [tools](#features).
@@ -34,7 +32,7 @@ and choose **Uninstall**. Your settings remain in `%APPDATA%\Bimpo\RevitToolkit`
 
 ### Beta expiry
 
-Beta 0.3.1 works through **June 21, 2027, at 11:59 PM Manila time (UTC+8)**.
+Beta 0.4.0 works through **June 21, 2027, at 11:59 PM Manila time (UTC+8)**.
 During the last 14 days, Bimpo displays one reminder per Revit session. At midnight
 on June 22 (16:00 UTC on June 21), Bimpo disables open tool windows and blocks new
 commands and queued operations. Install an updated build to continue. The offline check uses the
